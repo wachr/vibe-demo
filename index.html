@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #fafafa;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #333;
+    }
+    header { padding: 2rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center; }
+    header h1 { font-size: clamp(1.5rem, 5vw, 2.5rem); font-weight: 700; letter-spacing: -0.02em; text-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    main svg { width: min(80vw, 80vh); height: min(80vw, 80vh); }
+    @keyframes blink { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.1); } }
+    #left-eye-white, #left-iris, #left-pupil, #right-eye-white, #right-iris, #right-pupil { transform-origin: center; transform-box: fill-box; }
+    .blink { animation: blink 0.15s ease-in-out; }
+    @keyframes tongueDown { 0% { transform: translateY(-20px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+    @keyframes tongueUp { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-20px); opacity: 0; } }
+    .tongue-enter { animation: tongueDown 0.3s ease-out forwards; }
+    .tongue-exit { animation: tongueUp 0.3s ease-in forwards; }
+    .tongue-enter #tongue-shape { transition: d 0.3s ease-out; }
+    .tongue-out #tongue-shape { d: path('M 41 64 Q 50 68 59 64 L 58 85 Q 50 92 42 85 Z'); }
+    #left-eye-white, #left-iris, #left-pupil, #right-eye-white, #right-iris, #right-pupil { transition: cx 0.5s ease-out, cy 0.5s ease-out; }
+    #mouth-top, #mouth-bottom { fill: none; stroke: #333; stroke-width: 4; stroke-linecap: round; transition: d 0.3s ease-out, opacity 0.3s ease-out; }
+    #mouth-fill { fill: white; opacity: 0; transition: d 0.3s ease-out, opacity 0.3s ease-out; }
+    .tongue-out #mouth-fill { opacity: 1; }
+    .tongue-out #mouth-top { opacity: 1; }
+    .tongue-out #mouth-bottom { opacity: 1; }
+    #mouth-top { opacity: 1; }
+    #mouth-bottom { opacity: 0; }
+    .awesome-face .normal-eyes { display: none; }
+    .awesome-face .awesome-eyes { display: block; }
+    .normal-eyes { display: block; }
+    .awesome-eyes { display: none; }
+    @keyframes sunglassesDown { 0% { transform: translateY(-60px) scaleY(0.3) rotateX(60deg); opacity: 0; } 100% { transform: translateY(0) scaleY(1) rotateX(0deg); opacity: 1; } }
+    @keyframes sunglassesUp { 0% { transform: translateY(0) scaleY(1) rotateX(0deg); opacity: 1; } 100% { transform: translateY(-60px) scaleY(0.3) rotateX(60deg); opacity: 0; } }
+    .sunglasses-enter { animation: sunglassesDown 0.3s ease-out forwards; transform-origin: center; }
+    .sunglasses-exit { animation: sunglassesUp 0.3s ease-in forwards; transform-origin: center; }
+    footer { padding: 1rem 2rem; border-top: 1px solid #eee; font-family: monospace; font-size: 0.85rem; color: #666; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+    footer span { margin-right: auto; }
+    footer button { padding: 0.3rem 0.6rem; cursor: pointer; border: 1px solid #ccc; background: white; border-radius: 4px; font-family: monospace; font-size: 0.8rem; }
+    footer button:hover { background: #eee; }
+  </style>
+</head>
+<body>
+  <header><h1>OpenCode OpenRouter Vibe Coding Demo</h1></header>
+  <main>
+    <svg id="smiley" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle id="face" cx="50" cy="50" r="45" fill="#ffd93d"/>
+      <g id="normal-eyes" class="normal-eyes">
+        <circle id="left-eye-white" cx="35" cy="40" r="8.5" fill="white" stroke="#eee" stroke-width="0.5"/>
+        <circle id="left-iris" cx="35" cy="40" r="5.7" fill="#4a90d9"/>
+        <circle id="left-pupil" cx="35" cy="40" r="3" fill="#333"/>
+        <circle id="right-eye-white" cx="65" cy="40" r="8.5" fill="white" stroke="#eee" stroke-width="0.5"/>
+        <circle id="right-iris" cx="65" cy="40" r="5.7" fill="#4a90d9"/>
+        <circle id="right-pupil" cx="65" cy="40" r="3" fill="#333"/>
+      </g>
+      <g id="awesome-eyes" class="awesome-eyes" style="display: none;">
+        <line id="left-stem" x1="20" y1="35" x2="5" y2="42" stroke="#222" stroke-width="2.5" stroke-linecap="round"/>
+        <line id="right-stem" x1="80" y1="35" x2="95" y2="42" stroke="#222" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="20" y="32" width="25" height="16" rx="3" fill="rgba(30, 30, 30, 0.85)"/>
+        <rect x="55" y="32" width="25" height="16" rx="3" fill="rgba(30, 30, 30, 0.85)"/>
+        <rect x="45" y="38" width="10" height="4" fill="#333"/>
+      </g>
+      <defs>
+        <clipPath id="tongue-clip">
+          <rect x="0" y="62" width="100" height="100"/>
+        </clipPath>
+      </defs>
+      <g id="normal-mouth">
+        <path id="mouth-fill" d="M 28 60 Q 50 80 72 60 L 72 60 Q 50 82 28 60 Z"/>
+        <path id="mouth-top" d="M 28 60 Q 50 80 72 60"/>
+        <path id="mouth-bottom" d="M 28 60 Q 50 82 72 60"/>
+      </g>
+      <g id="tongue-group" style="transform: translateY(-20px); opacity: 0;" clip-path="url(#tongue-clip)">
+        <path id="tongue-shape" d="M 41 65 Q 50 68 59 65 L 56 82 Q 50 90 44 82 Z" fill="#e74c3c"/>
+        <line x1="50" y1="66" x2="50" y2="85" stroke="#c0392b" stroke-width="1.5"/>
+      </g>
+    </svg>
+  </main>
+  <footer>
+    <span id="debug-status"></span>
+    <button id="toggle-sunglasses">Sunglasses: OFF</button>
+    <button id="toggle-tongue">Tongue: IN</button>
+    <button id="toggle-tracking">Tracking: ON</button>
+  </footer>
+  <script>
+    let clickCount = 0;
+    const debugStatus = document.getElementById('debug-status');
+    const smiley = document.getElementById('smiley');
+    const tongueGroup = document.getElementById('tongue-group');
+    const awesomeEyes = document.getElementById('awesome-eyes');
+    const normalEyes = document.getElementById('normal-eyes');
+    const leftStem = document.getElementById('left-stem');
+    const rightStem = document.getElementById('right-stem');
+    const leftPupil = document.getElementById('left-pupil');
+    const rightPupil = document.getElementById('right-pupil');
+    const leftIris = document.getElementById('left-iris');
+    const rightIris = document.getElementById('right-iris');
+    const toggleSunglasses = document.getElementById('toggle-sunglasses');
+    const toggleTongue = document.getElementById('toggle-tongue');
+    const toggleTracking = document.getElementById('toggle-tracking');
+    let tongueTimeout;
+    let countdownInterval;
+    let tongueEndTime = 0;
+    let trackingEnabled = true;
+    let isSunglassesOn = false;
+    let isTongueOut = false;
+    let isEyeTracking = false;
+
+    const stemsOn = { left: { x2: 5, y2: 38 }, right: { x2: 95, y2: 38 } };
+    const stemsOff = { left: { x2: 2, y2: 48 }, right: { x2: 98, y2: 48 } };
+    let returnTimeout;
+
+    function resetEyes() {
+      leftIris.setAttribute('cx', 35);
+      leftIris.setAttribute('cy', 40);
+      leftPupil.setAttribute('cx', 35);
+      leftPupil.setAttribute('cy', 40);
+      rightIris.setAttribute('cx', 65);
+      rightIris.setAttribute('cy', 40);
+      rightPupil.setAttribute('cx', 65);
+      rightPupil.setAttribute('cy', 40);
+      isEyeTracking = false;
+      updateDebug();
+    }
+
+    function trackPupils(e) {
+      if (!trackingEnabled) return;
+      clearTimeout(returnTimeout);
+      const svg = document.getElementById('smiley');
+      const rect = svg.getBoundingClientRect();
+      const centerX = rect.left + rect.width * 0.5;
+      const centerY = rect.top + rect.height * 0.4;
+      const maxOffset = 2;
+      
+      const dx = e.clientX - centerX;
+      const dy = e.clientY - centerY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const nx = dist > 0 ? dx / dist : 0;
+      const ny = dist > 0 ? dy / dist : 0;
+      
+      const offsetX = nx * maxOffset * Math.min(dist / 100, 1);
+      const offsetY = ny * maxOffset * Math.min(dist / 100, 1);
+      
+      leftIris.setAttribute('cx', 35 + offsetX);
+      leftIris.setAttribute('cy', 40 + offsetY);
+      leftPupil.setAttribute('cx', 35 + offsetX);
+      leftPupil.setAttribute('cy', 40 + offsetY);
+      rightIris.setAttribute('cx', 65 + offsetX);
+      rightIris.setAttribute('cy', 40 + offsetY);
+      rightPupil.setAttribute('cx', 65 + offsetX);
+      rightPupil.setAttribute('cy', 40 + offsetY);
+      
+      isEyeTracking = true;
+      updateDebug();
+      returnTimeout = setTimeout(resetEyes, 2000);
+    }
+
+    document.addEventListener('mousemove', trackPupils);
+
+    toggleTracking.addEventListener('click', () => {
+      trackingEnabled = !trackingEnabled;
+      toggleTracking.textContent = `Tracking: ${trackingEnabled ? 'ON' : 'OFF'}`;
+      if (!trackingEnabled) {
+        clearTimeout(returnTimeout);
+        resetEyes();
+      }
+      updateDebug();
+    });
+
+    function updateDebug() {
+      let tongueStatus = isTongueOut ? 'out' : 'in';
+      if (isTongueOut && tongueEndTime > Date.now()) {
+        const remaining = Math.max(0, Math.ceil((tongueEndTime - Date.now()) / 10) * 10);
+        tongueStatus = `out (${remaining}ms)`;
+      }
+      debugStatus.textContent = `Clicks: ${clickCount} | Glasses: ${isSunglassesOn ? 'ON' : 'OFF'} | Eyes: ${isEyeTracking ? 'tracking' : 'neutral'} | Tongue: ${tongueStatus}`;
+    }
+
+    function setStems(target) {
+      leftStem.setAttribute('x2', target.left.x2);
+      leftStem.setAttribute('y2', target.left.y2);
+      rightStem.setAttribute('x2', target.right.x2);
+      rightStem.setAttribute('y2', target.right.y2);
+    }
+
+    smiley.addEventListener('mouseenter', () => {
+      if (!isSunglassesOn) {
+        isSunglassesOn = true;
+        awesomeEyes.style.display = 'block';
+        awesomeEyes.classList.remove('sunglasses-exit');
+        awesomeEyes.classList.add('sunglasses-enter');
+        setStems(stemsOn);
+        toggleSunglasses.textContent = 'Sunglasses: ON';
+        updateDebug();
+      }
+    });
+
+    smiley.addEventListener('mouseleave', () => {
+      if (isSunglassesOn) {
+        isSunglassesOn = false;
+        setStems(stemsOff);
+        awesomeEyes.classList.remove('sunglasses-enter');
+        awesomeEyes.classList.add('sunglasses-exit');
+        setTimeout(() => {
+          if (!isSunglassesOn) {
+            awesomeEyes.style.display = 'none';
+            awesomeEyes.classList.remove('sunglasses-exit');
+          }
+        }, 300);
+        toggleSunglasses.textContent = 'Sunglasses: OFF';
+        updateDebug();
+      }
+    });
+
+    toggleSunglasses.addEventListener('click', () => {
+      if (isSunglassesOn) {
+        isSunglassesOn = false;
+        setStems(stemsOff);
+        awesomeEyes.classList.remove('sunglasses-enter');
+        awesomeEyes.classList.add('sunglasses-exit');
+        setTimeout(() => {
+          if (!isSunglassesOn) {
+            awesomeEyes.style.display = 'none';
+            awesomeEyes.classList.remove('sunglasses-exit');
+          }
+        }, 300);
+      } else {
+        isSunglassesOn = true;
+        awesomeEyes.style.display = 'block';
+        awesomeEyes.classList.remove('sunglasses-exit');
+        awesomeEyes.classList.add('sunglasses-enter');
+        setStems(stemsOn);
+      }
+      toggleSunglasses.textContent = `Sunglasses: ${isSunglassesOn ? 'ON' : 'OFF'}`;
+      updateDebug();
+    });
+
+    toggleTongue.addEventListener('click', () => {
+      if (isTongueOut) {
+        retractTongue();
+      } else {
+        stickOutTongue();
+      }
+      updateDebug();
+    });
+
+    function triggerBlink() {
+      const eyes = document.querySelectorAll('#left-eye-white, #left-iris, #left-pupil, #right-eye-white, #right-iris, #right-pupil');
+      eyes.forEach(el => {
+        el.classList.remove('blink');
+        void el.offsetWidth;
+        el.classList.add('blink');
+        el.addEventListener('animationend', () => el.classList.remove('blink'), { once: true });
+      });
+    }
+
+    function scheduleNextBlink() {
+      setTimeout(() => {
+        triggerBlink();
+        updateDebug();
+        scheduleNextBlink();
+      }, 2000 + Math.random() * 3000);
+    }
+
+    scheduleNextBlink();
+
+    function stickOutTongue(autoRetract = false) {
+      clearTimeout(tongueTimeout);
+      const mouthTop = document.getElementById('mouth-top');
+      const mouthBottom = document.getElementById('mouth-bottom');
+      const mouthFill = document.getElementById('mouth-fill');
+      
+      isTongueOut = true;
+      smiley.classList.add('tongue-out');
+      tongueGroup.classList.remove('tongue-exit');
+      tongueGroup.classList.add('tongue-enter');
+      toggleTongue.textContent = 'Tongue: OUT';
+      mouthTop.setAttribute('d', 'M 32 62 Q 40 65 50 65 Q 60 65 68 62');
+      mouthBottom.setAttribute('d', 'M 32 62 Q 40 80 50 80 Q 60 80 68 62');
+      mouthFill.setAttribute('d', 'M 32 62 Q 40 65 50 65 Q 60 65 68 62 L 68 62 Q 60 80 50 80 Q 40 80 32 62 Z');
+      
+      if (autoRetract) {
+        const duration = 300 + Math.random() * 2700;
+        tongueEndTime = Date.now() + duration;
+        clearInterval(countdownInterval);
+        countdownInterval = setInterval(updateDebug, 50);
+        tongueTimeout = setTimeout(() => {
+          retractTongue();
+        }, duration);
+      }
+      updateDebug();
+    }
+
+    function retractTongue() {
+      clearTimeout(tongueTimeout);
+      clearInterval(countdownInterval);
+      tongueEndTime = 0;
+      const mouthTop = document.getElementById('mouth-top');
+      const mouthBottom = document.getElementById('mouth-bottom');
+      const mouthFill = document.getElementById('mouth-fill');
+      
+      tongueGroup.classList.remove('tongue-enter');
+      tongueGroup.classList.add('tongue-exit');
+      setTimeout(() => {
+        if (!isTongueOut) {
+          tongueGroup.classList.remove('tongue-exit');
+          tongueGroup.style.transform = 'translateY(-20px)';
+          tongueGroup.style.opacity = '0';
+          mouthTop.setAttribute('d', 'M 28 60 Q 50 80 72 60');
+          mouthBottom.setAttribute('d', 'M 28 60 Q 50 82 72 60');
+          mouthFill.setAttribute('d', 'M 28 60 Q 50 80 72 60 L 72 60 Q 50 82 28 60 Z');
+          smiley.classList.remove('tongue-out');
+        }
+      }, 300);
+      isTongueOut = false;
+      toggleTongue.textContent = 'Tongue: IN';
+      updateDebug();
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('button')) {
+        clickCount++;
+        if (isTongueOut) {
+          retractTongue();
+        } else {
+          stickOutTongue(true);
+        }
+        updateDebug();
+      }
+    });
+
+    updateDebug();
+  </script>
+</body>
+</html>
