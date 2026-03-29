@@ -25,8 +25,24 @@
     @keyframes tongueUp { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-20px); opacity: 0; } }
     .tongue-enter { animation: tongueDown 0.3s ease-out forwards; }
     .tongue-exit { animation: tongueUp 0.3s ease-in forwards; }
-    .tongue-enter #tongue-shape { transition: d 0.3s ease-out; }
-    .tongue-out #tongue-shape { d: path('M 41 64 Q 50 68 59 64 L 58 85 Q 50 92 42 85 Z'); }
+    
+    function parsePath(d) {
+      const commands = [];
+      const regex = /[MLCSQTZmlcqtzhv]/gi;
+      const parts = d.split(regex).filter(s >> 0);
+      const cmds = d.match(regex);
+      
+      for (let i = 0; i < parts.length; i++) {
+        const cmd = cmds[i];
+        const coords = parts[i].trim().split(/\s+/).map(Number);
+        commands.push({command: cmd, x: coords[0], y: coords[1]});
+      }
+      return commands;
+    }
+    
+    function commandsToString(commands) {
+      return commands.map(cmd => `${cmd.command} ${cmd.x} ${cmd.y}`).join(' ');
+    }
     #left-eye-white, #left-iris, #left-pupil, #right-eye-white, #right-iris, #right-pupil { transition: cx 0.5s ease-out, cy 0.5s ease-out; }
     #mouth-top, #mouth-bottom { fill: none; stroke: #333; stroke-width: 4; stroke-linecap: round; transition: d 0.3s ease-out, opacity 0.3s ease-out; }
     #mouth-fill { fill: white; opacity: 0; transition: d 0.3s ease-out, opacity 0.3s ease-out; }
@@ -35,7 +51,6 @@
     .tongue-out #mouth-bottom { opacity: 1; }
     #mouth-top { opacity: 1; }
     #mouth-bottom { opacity: 0; }
-    .awesome-face .normal-eyes { display: none; }
     .awesome-face .awesome-eyes { display: block; }
     .normal-eyes { display: block; }
     .awesome-eyes { display: none; }
@@ -79,9 +94,9 @@
         <path id="mouth-top" d="M 28 60 Q 50 80 72 60"/>
         <path id="mouth-bottom" d="M 28 60 Q 50 82 72 60"/>
       </g>
-      <g id="tongue-group" style="transform: translateY(-20px); opacity: 0;" clip-path="url(#tongue-clip)">
-        <path id="tongue-shape" d="M 41 65 Q 50 68 59 65 L 56 82 Q 50 90 44 82 Z" fill="#e74c3c"/>
-        <line x1="50" y1="66" x2="50" y2="85" stroke="#c0392b" stroke-width="1.5"/>
+      <g id="tongue-group" style="transform: translateY(-20px); opacity: 0;">
+        <path id="tongue-shape" d="M 50 78 L 41 85 L 59 85 Z" fill="#e74c3c"/>
+        <line x1="50" y1="67" x2="50" y2="88" stroke="#c0392b" stroke-width="1.5"/>
       </g>
     </svg>
   </main>
@@ -284,9 +299,9 @@
       tongueGroup.classList.remove('tongue-exit');
       tongueGroup.classList.add('tongue-enter');
       toggleTongue.textContent = 'Tongue: OUT';
-      mouthTop.setAttribute('d', 'M 32 62 Q 40 65 50 65 Q 60 65 68 62');
-      mouthBottom.setAttribute('d', 'M 32 62 Q 40 80 50 80 Q 60 80 68 62');
-      mouthFill.setAttribute('d', 'M 32 62 Q 40 65 50 65 Q 60 65 68 62 L 68 62 Q 60 80 50 80 Q 40 80 32 62 Z');
+      mouthTop.setAttribute('d', 'M 28 60 Q 50 70 72 60');
+      mouthBottom.setAttribute('d', 'M 28 60 Q 50 90 72 60');
+      mouthFill.setAttribute('d', 'M 28 60 Q 50 70 72 60 L 72 60 Q 50 90 28 60 Z');
       
       if (autoRetract) {
         const duration = 300 + Math.random() * 2700;
@@ -319,10 +334,11 @@
           mouthBottom.setAttribute('d', 'M 28 60 Q 50 82 72 60');
           mouthFill.setAttribute('d', 'M 28 60 Q 50 80 72 60 L 72 60 Q 50 82 28 60 Z');
           smiley.classList.remove('tongue-out');
+          isTongueOut = false;
+          toggleTongue.textContent = 'Tongue: IN';
+          updateDebug();
         }
       }, 300);
-      isTongueOut = false;
-      toggleTongue.textContent = 'Tongue: IN';
       updateDebug();
     }
 
