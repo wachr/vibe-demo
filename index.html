@@ -95,7 +95,7 @@
         <path id="mouth-bottom" d="M 28 60 Q 50 82 72 60"/>
       </g>
       <g id="tongue-group" style="transform: translateY(-20px); opacity: 0;">
-        <path id="tongue-shape" d="M 50 78 L 41 85 L 59 85 Z" fill="#e74c3c"/>
+        <path id="tongue-shape" d="M 28 60 Q 50 82 72 60 L 72 70 Q 50 90 28 70 Z" fill="#e74c3c"/>
         <line x1="50" y1="67" x2="50" y2="88" stroke="#c0392b" stroke-width="1.5"/>
       </g>
     </svg>
@@ -207,56 +207,51 @@
       rightStem.setAttribute('y2', target.right.y2);
     }
 
+    function putOnSunglasses() {
+      if (isSunglassesOn) return;
+      isSunglassesOn = true;
+      awesomeEyes.style.display = 'block';
+      awesomeEyes.classList.remove('sunglasses-exit');
+      awesomeEyes.classList.add('sunglasses-enter');
+      setStems(stemsOn);
+      toggleSunglasses.textContent = 'Sunglasses: ON';
+      updateDebug();
+    }
+
+    function takeOffSunglasses() {
+      if (!isSunglassesOn) return;
+      isSunglassesOn = false;
+      setStems(stemsOff);
+      awesomeEyes.classList.remove('sunglasses-enter');
+      awesomeEyes.classList.add('sunglasses-exit');
+      setTimeout(() => {
+        if (!isSunglassesOn) {
+          awesomeEyes.style.display = 'none';
+          awesomeEyes.classList.remove('sunglasses-exit');
+        }
+      }, 300);
+      toggleSunglasses.textContent = 'Sunglasses: OFF';
+      updateDebug();
+    }
+
     smiley.addEventListener('mouseenter', () => {
       if (!isSunglassesOn) {
-        isSunglassesOn = true;
-        awesomeEyes.style.display = 'block';
-        awesomeEyes.classList.remove('sunglasses-exit');
-        awesomeEyes.classList.add('sunglasses-enter');
-        setStems(stemsOn);
-        toggleSunglasses.textContent = 'Sunglasses: ON';
-        updateDebug();
+        putOnSunglasses();
       }
     });
 
     smiley.addEventListener('mouseleave', () => {
       if (isSunglassesOn) {
-        isSunglassesOn = false;
-        setStems(stemsOff);
-        awesomeEyes.classList.remove('sunglasses-enter');
-        awesomeEyes.classList.add('sunglasses-exit');
-        setTimeout(() => {
-          if (!isSunglassesOn) {
-            awesomeEyes.style.display = 'none';
-            awesomeEyes.classList.remove('sunglasses-exit');
-          }
-        }, 300);
-        toggleSunglasses.textContent = 'Sunglasses: OFF';
-        updateDebug();
+        takeOffSunglasses();
       }
     });
 
     toggleSunglasses.addEventListener('click', () => {
       if (isSunglassesOn) {
-        isSunglassesOn = false;
-        setStems(stemsOff);
-        awesomeEyes.classList.remove('sunglasses-enter');
-        awesomeEyes.classList.add('sunglasses-exit');
-        setTimeout(() => {
-          if (!isSunglassesOn) {
-            awesomeEyes.style.display = 'none';
-            awesomeEyes.classList.remove('sunglasses-exit');
-          }
-        }, 300);
+        takeOffSunglasses();
       } else {
-        isSunglassesOn = true;
-        awesomeEyes.style.display = 'block';
-        awesomeEyes.classList.remove('sunglasses-exit');
-        awesomeEyes.classList.add('sunglasses-enter');
-        setStems(stemsOn);
+        putOnSunglasses();
       }
-      toggleSunglasses.textContent = `Sunglasses: ${isSunglassesOn ? 'ON' : 'OFF'}`;
-      updateDebug();
     });
 
     toggleTongue.addEventListener('click', () => {
@@ -289,6 +284,7 @@
     scheduleNextBlink();
 
     function stickOutTongue(autoRetract = false) {
+      if (isTongueOut) return;
       clearTimeout(tongueTimeout);
       const mouthTop = document.getElementById('mouth-top');
       const mouthBottom = document.getElementById('mouth-bottom');
@@ -300,8 +296,8 @@
       tongueGroup.classList.add('tongue-enter');
       toggleTongue.textContent = 'Tongue: OUT';
       mouthTop.setAttribute('d', 'M 28 60 Q 50 70 72 60');
-      mouthBottom.setAttribute('d', 'M 28 60 Q 50 90 72 60');
-      mouthFill.setAttribute('d', 'M 28 60 Q 50 70 72 60 L 72 60 Q 50 90 28 60 Z');
+      mouthBottom.setAttribute('d', 'M 28 60 Q 50 100 72 60');
+      mouthFill.setAttribute('d', 'M 28 60 Q 50 70 72 60 L 72 60 Q 50 100 28 60 Z');
       
       if (autoRetract) {
         const duration = 300 + Math.random() * 2700;
@@ -316,6 +312,7 @@
     }
 
     function retractTongue() {
+      if (!isTongueOut) return;
       clearTimeout(tongueTimeout);
       clearInterval(countdownInterval);
       tongueEndTime = 0;
@@ -326,13 +323,13 @@
       tongueGroup.classList.remove('tongue-enter');
       tongueGroup.classList.add('tongue-exit');
       setTimeout(() => {
-        if (!isTongueOut) {
+        if (isTongueOut) {
           tongueGroup.classList.remove('tongue-exit');
           tongueGroup.style.transform = 'translateY(-20px)';
           tongueGroup.style.opacity = '0';
           mouthTop.setAttribute('d', 'M 28 60 Q 50 80 72 60');
-          mouthBottom.setAttribute('d', 'M 28 60 Q 50 82 72 60');
-          mouthFill.setAttribute('d', 'M 28 60 Q 50 80 72 60 L 72 60 Q 50 82 28 60 Z');
+          mouthBottom.setAttribute('d', 'M 28 60 Q 50 100 72 60');
+          mouthFill.setAttribute('d', 'M 28 60 Q 50 80 72 60 L 72 60 Q 50 100 28 60 Z');
           smiley.classList.remove('tongue-out');
           isTongueOut = false;
           toggleTongue.textContent = 'Tongue: IN';
